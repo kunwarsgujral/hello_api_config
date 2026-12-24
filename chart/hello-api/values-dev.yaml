@@ -2,7 +2,7 @@ replicaCount: 1
 
 image:
   # Updated by CI in the hello_api repo on every push to its main branch.
-  tag: "d1dfeab6bd58c418e22e215fbdd0215c1232fce7"
+  tag: "e30fe167ff5abef7402e5bb81fc431be77d8c068"
 
 service:
   nodePort: 30081
