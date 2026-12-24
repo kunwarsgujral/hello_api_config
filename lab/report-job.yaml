@@ -25,4 +25,4 @@ spec:
             requests:
               memory: 32Mi
             limits:
-              memory: 64Mi
+              memory: 128Mi
