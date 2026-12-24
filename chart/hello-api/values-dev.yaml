@@ -12,9 +12,3 @@ metrics:
 
 autoscaling:
   enabled: true
-
-resources:
-  requests:
-    memory: 500Gi
-  limits:
-    memory: 500Gi
