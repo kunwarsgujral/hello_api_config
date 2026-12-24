@@ -1,0 +1,28 @@
+# Drill 3: takes memory until it hits its limit and is killed.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: report-job
+  namespace: lab
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: report-job
+  template:
+    metadata:
+      labels:
+        app: report-job
+    spec:
+      containers:
+        - name: report
+          image: docker.io/library/busybox:1.37
+          command:
+            - sh
+            - -c
+            - echo starting report job; sleep 5; echo loading all records into memory; exec tail /dev/zero
+          resources:
+            requests:
+              memory: 32Mi
+            limits:
+              memory: 64Mi
