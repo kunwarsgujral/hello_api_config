@@ -6,3 +6,9 @@ image:
 
 service:
   nodePort: 30081
+
+metrics:
+  enabled: true
+
+autoscaling:
+  enabled: true

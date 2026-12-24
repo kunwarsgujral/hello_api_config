@@ -1,0 +1,19 @@
+# Grafana loads any ConfigMap labelled grafana_dashboard: "1".
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: dashboards
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: https://github.com/kunwarsgujral/hello_api_config.git
+    targetRevision: main
+    path: dashboards
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: monitoring
+  syncPolicy:
+    automated:
+      prune: true
+      selfHeal: true

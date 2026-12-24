@@ -13,6 +13,18 @@ service:
   # Set per environment: NodePorts are shared by the whole cluster.
   nodePort: null
 
+# Adds the metrics port and a PodMonitor. Needs an image that serves :9090/metrics.
+metrics:
+  enabled: false
+
+# When enabled, the autoscaler controls the pod count and replicaCount is ignored.
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 5
+  # Percent of resources.requests.cpu, averaged across pods.
+  targetCPUUtilizationPercentage: 60
+
 resources:
   requests:
     cpu: 25m
