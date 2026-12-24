@@ -1,0 +1,22 @@
+name: validate
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  chart:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Lint and render each environment
+        run: |
+          for env in dev stage prod; do
+            values="chart/hello-api/values-$env.yaml"
+            helm lint chart/hello-api -f "$values" || exit 1
+            helm template "hello-api-$env" chart/hello-api -f "$values" || exit 1
+          done
