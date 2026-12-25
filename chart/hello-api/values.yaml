@@ -15,6 +15,14 @@ config:
 # Never put a readable password here.
 secrets: {}
 
+# PostgreSQL for this environment. Needs sealedPassword, made with kubeseal.
+database:
+  enabled: false
+  image: docker.io/library/postgres:18.7-alpine
+  storageClass: local-path
+  size: 1Gi
+  sealedPassword: ""
+
 service:
   type: NodePort
   port: 80

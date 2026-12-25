@@ -61,6 +61,20 @@ spec:
             - secretRef:
                 name: {{ include "hello-api.secretName" . }}
             {{- end }}
+          {{- if .Values.database.enabled }}
+          env:
+            - name: PGHOST
+              value: {{ .Release.Name }}-db
+            - name: PGUSER
+              value: hello
+            - name: PGDATABASE
+              value: hello
+            - name: PGPASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ .Release.Name }}-db
+                  key: POSTGRES_PASSWORD
+          {{- end }}
           ports:
             - name: http
               containerPort: 8080
@@ -78,8 +92,12 @@ spec:
           {{- end }}
           readinessProbe:
             httpGet:
-              path: /healthz
+              # /readyz also checks the database. It needs an image that has it.
+              path: {{ if .Values.database.enabled }}/readyz{{ else }}/healthz{{ end }}
               port: http
+            {{- if .Values.database.enabled }}
+            timeoutSeconds: 3
+            {{- end }}
           livenessProbe:
             httpGet:
               path: /healthz

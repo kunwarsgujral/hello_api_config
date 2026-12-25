@@ -1,0 +1,115 @@
+{{- if .Values.database.enabled }}
+{{- $name := printf "%s-db" .Release.Name }}
+# PostgreSQL with one pod and one volume. Fine for learning; production needs
+# backups and a standby, from an operator or a managed service.
+apiVersion: bitnami.com/v1alpha1
+kind: SealedSecret
+metadata:
+  name: {{ $name }}
+  annotations:
+    sealedsecrets.bitnami.com/namespace-wide: "true"
+spec:
+  encryptedData:
+    # PostgreSQL reads this only when it creates an empty database. Changing it
+    # later does not change the password inside an existing database.
+    POSTGRES_PASSWORD: {{ required "database.sealedPassword must be set" .Values.database.sealedPassword }}
+  template:
+    metadata:
+      annotations:
+        sealedsecrets.bitnami.com/namespace-wide: "true"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ $name }}
+spec:
+  # Headless: the name points straight at the database pod.
+  clusterIP: None
+  selector:
+    app.kubernetes.io/name: hello-api-db
+    app.kubernetes.io/instance: {{ .Release.Name }}
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: postgres
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: {{ $name }}
+spec:
+  serviceName: {{ $name }}
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: hello-api-db
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  template:
+    metadata:
+      # Not the API's labels, or the API's Service would send traffic here.
+      labels:
+        app.kubernetes.io/name: hello-api-db
+        app.kubernetes.io/instance: {{ .Release.Name }}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 70 # postgres in the alpine image
+        runAsGroup: 70
+        fsGroup: 70
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: postgres
+          image: {{ .Values.database.image }}
+          env:
+            - name: POSTGRES_USER
+              value: hello
+            - name: POSTGRES_DB
+              value: hello
+            - name: POSTGRES_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $name }}
+                  key: POSTGRES_PASSWORD
+          ports:
+            - name: postgres
+              containerPort: 5432
+          # Allows up to a minute for creating the database the first time.
+          startupProbe:
+            exec:
+              command: [pg_isready, -h, 127.0.0.1, -U, hello, -d, hello]
+            periodSeconds: 2
+            failureThreshold: 30
+          readinessProbe:
+            exec:
+              command: [pg_isready, -h, 127.0.0.1, -U, hello, -d, hello]
+            periodSeconds: 5
+            timeoutSeconds: 3
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests:
+              cpu: 50m
+              memory: 128Mi
+            limits:
+              memory: 256Mi
+          volumeMounts:
+            - name: data
+              mountPath: /var/lib/postgresql
+  # The volume outlives the pod, and even the StatefulSet.
+  volumeClaimTemplates:
+    - apiVersion: v1
+      kind: PersistentVolumeClaim
+      metadata:
+        name: data
+      spec:
+        accessModes: [ReadWriteOnce]
+        storageClassName: {{ .Values.database.storageClass }}
+        volumeMode: Filesystem
+        resources:
+          requests:
+            storage: {{ .Values.database.size }}
+{{- end }}
