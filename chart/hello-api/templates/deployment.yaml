@@ -49,6 +49,14 @@ spec:
             - name: metrics
               containerPort: 9090
             {{- end }}
+          {{- if .Values.highAvailability.enabled }}
+          # Keep serving for a moment after shutdown starts, while the servers
+          # stop sending traffic here. Without this, a few requests can fail.
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 5
+          {{- end }}
           readinessProbe:
             httpGet:
               path: /healthz
