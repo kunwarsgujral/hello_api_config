@@ -2,7 +2,7 @@ replicaCount: 1
 
 image:
   # Updated by the promote workflow, copied from dev.
-  tag: "75d428eb6aa9e2af290ab6aee0aa9a2c23afdfc2"
+  tag: "a930899bb40ebed7ebf5db7763334cbb7fd45671"
 
 config:
   ENVIRONMENT: stage
