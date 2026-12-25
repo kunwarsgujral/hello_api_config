@@ -25,6 +25,19 @@ spec:
         runAsUser: 65532
         seccompProfile:
           type: RuntimeDefault
+      {{- if .Values.highAvailability.enabled }}
+      # Prefer different servers, but still run if only one is available.
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app.kubernetes.io/name: {{ .Chart.Name }}
+              app.kubernetes.io/instance: {{ .Release.Name }}
+          # Count only pods of the same version, so rollouts spread correctly.
+          matchLabelKeys: [pod-template-hash]
+      {{- end }}
       containers:
         - name: hello-api
           image: "{{ .Values.image.repository }}:{{ required "image.tag must be set in values-<env>.yaml" .Values.image.tag }}"

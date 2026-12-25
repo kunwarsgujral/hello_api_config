@@ -25,6 +25,10 @@ autoscaling:
   # Percent of resources.requests.cpu, averaged across pods.
   targetCPUUtilizationPercentage: 60
 
+# Protects against losing all pods at once when a server is drained or fails.
+highAvailability:
+  enabled: false
+
 resources:
   requests:
     cpu: 25m

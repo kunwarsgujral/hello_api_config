@@ -6,3 +6,6 @@ image:
 
 service:
   nodePort: 30080
+
+highAvailability:
+  enabled: true
