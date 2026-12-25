@@ -17,6 +17,9 @@ permissions:
 jobs:
   promote:
     runs-on: ubuntu-latest
+    # Protection rules, such as required reviewers, are set in the repo under
+    # Settings > Environments.
+    environment: ${{ inputs.target }}
     concurrency: release
     steps:
       - uses: actions/checkout@v7

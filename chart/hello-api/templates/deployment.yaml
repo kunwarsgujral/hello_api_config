@@ -9,6 +9,17 @@ spec:
   {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
   {{- end }}
+  # Start one new pod, wait until it is ready, then remove an old one.
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 0
+  # A new pod must stay ready this long before the rollout continues.
+  minReadySeconds: 10
+  # Report the rollout as failed after this long without progress.
+  progressDeadlineSeconds: 120
+  revisionHistoryLimit: 5
   selector:
     matchLabels:
       app.kubernetes.io/name: {{ .Chart.Name }}
