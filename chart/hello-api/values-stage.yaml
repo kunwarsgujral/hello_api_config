@@ -2,7 +2,7 @@ replicaCount: 1
 
 image:
   # Updated by the promote workflow, copied from dev.
-  tag: "8a99043b40900f3c3060ae7fe39943c2e0c91e66"
+  tag: "75d428eb6aa9e2af290ab6aee0aa9a2c23afdfc2"
 
 service:
   nodePort: 30082
