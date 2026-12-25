@@ -11,6 +11,10 @@ image:
 config:
   LOG_LEVEL: info
 
+# Secret environment variables, encrypted with kubeseal for one environment each.
+# Never put a readable password here.
+secrets: {}
+
 service:
   type: NodePort
   port: 80
