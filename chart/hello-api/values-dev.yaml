@@ -7,7 +7,7 @@ image:
 config:
   ENVIRONMENT: dev
   GREETING: "Hello from dev!"
-  LOG_LEVEL: loud
+  LOG_LEVEL: debug
 
 service:
   nodePort: 30081
