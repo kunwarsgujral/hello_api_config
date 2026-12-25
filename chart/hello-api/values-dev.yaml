@@ -2,7 +2,7 @@ replicaCount: 1
 
 image:
   # Updated by CI in the hello_api repo on every push to its main branch.
-  tag: "3d83d8c28a5cb837cadcd248a424c10939fbc9b5"
+  tag: "a930899bb40ebed7ebf5db7763334cbb7fd45671"
 
 config:
   ENVIRONMENT: dev
