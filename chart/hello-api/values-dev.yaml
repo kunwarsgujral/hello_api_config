@@ -4,6 +4,11 @@ image:
   # Updated by CI in the hello_api repo on every push to its main branch.
   tag: "3d83d8c28a5cb837cadcd248a424c10939fbc9b5"
 
+config:
+  ENVIRONMENT: dev
+  GREETING: "Hello from dev!"
+  LOG_LEVEL: debug
+
 service:
   nodePort: 30081
 

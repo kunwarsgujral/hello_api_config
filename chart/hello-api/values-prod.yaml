@@ -4,6 +4,10 @@ image:
   # Updated by the promote workflow, copied from stage.
   tag: "75d428eb6aa9e2af290ab6aee0aa9a2c23afdfc2"
 
+config:
+  ENVIRONMENT: prod
+  GREETING: "Welcome to hello_api!"
+
 service:
   nodePort: 30080
 
