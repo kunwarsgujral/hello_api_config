@@ -1,0 +1,16 @@
+# upstream.yaml is the unmodified high-availability manifest for v0.7.2 from
+# https://github.com/kubernetes-sigs/metrics-server/releases
+# To upgrade, replace that file. Our own changes go in the patch below.
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+resources:
+  - upstream.yaml
+patches:
+  - target:
+      kind: Deployment
+      name: metrics-server
+    patch: |
+      # kubeadm kubelets use self-signed certificates by default.
+      - op: add
+        path: /spec/template/spec/containers/0/args/-
+        value: --kubelet-insecure-tls
